@@ -88,7 +88,7 @@ class Bitrix24API:
         }
         return self._make_request("crm.deal.add", params)
 
-    def add_new_contractors_deal_params(self, stage_id:str ,first_name:str, last_name:str, middle_name:str, phone_number:str, email:str, title:str, type_activity:str, address:str, i_code:str) -> dict:
+    def add_new_contractors_deal_params(self, stage_id:str ,first_name:str, last_name:str, middle_name:str, phone_number:str, email:str, title:str, type_activity:str, address:str, i_code:str, region_id=None) -> dict:
         """
         Adds a new deal with params to the Bitrix24 CRM.
 
@@ -98,6 +98,7 @@ class Bitrix24API:
         :param last_name: Contact Last name.
         :param phone_number: Contact Phone.
         :param address: Registration address.
+        :param region_id: Bitrix enumeration ID for acquiring region.
         
         :return: API response with the new lead ID.
         """
@@ -108,7 +109,7 @@ class Bitrix24API:
                                          email=email
                                          )
         
-        responce = self.add_deal(title=title, fields={
+        fields = {
             'CATEGORY_ID': 22,
             'STAGE_ID':stage_id,
             'CONTACT_ID': contact_id,
@@ -116,7 +117,11 @@ class Bitrix24API:
             "UF_CRM_66ACC6BAA0203" : address,
             "UF_CRM_1682949203" : i_code,
             "UF_CRM_1683118575": title 
-        })
+        }
+        if region_id is not None:
+            fields["UF_CRM_1688969951"] = region_id
+
+        responce = self.add_deal(title=title, fields=fields)
 
         return responce
     

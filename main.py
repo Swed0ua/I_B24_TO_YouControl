@@ -16,7 +16,7 @@ from services.notificationService.api import NotificationService
 from services.youcontrol.api import YouControlAPI
 from utils.Customers.index import Customer
 from utils.Logger.index import Logger
-from utils.main import filter_contractors_by_kved
+from utils.main import filter_contractors_by_kved, get_b24_region_id
 
 log_level = os.getenv("LOG_LEVEL", "INFO")
 
@@ -65,6 +65,10 @@ def procc_new_contractors_data(data, b24_api, stage_id):
             ct_code = ct.get("code", "")
 
             ct_address = ct.get("address", "")
+            ct_region = ct.get("region")
+            ct_region_id = get_b24_region_id(ct_region)
+            if ct_region and ct_region_id is None:
+                log.warning(f"Unmapped YouControl region: {ct_region}")
 
             ct_economicActivities = ct.get("economicActivities", [{"description":""}])
             ct_economicActivities_list = [(f'{activity["code"]} {activity["description"]}') for activity in ct_economicActivities]
@@ -76,7 +80,7 @@ def procc_new_contractors_data(data, b24_api, stage_id):
                         "РЕЛІГІЙНА ОРГАНІЗАЦІЯ", "АДВОКАТСЬКЕ БЮРО", "БЛАГОДІЙНА ОРГАНІЗАЦІЯ"]
 
             if not ct_legalForm in triggers:
-                result_created = b24_api.add_new_contractors_deal_params(stage_id=stage_id, first_name=ct_first_name, last_name=ct_last_name, middle_name=ct_middle_name, phone_number=ct_phone, email=ct_email, title=ct_legalForm, type_activity=ct_economicActivities_text, address=ct_address,i_code=ct_code)
+                result_created = b24_api.add_new_contractors_deal_params(stage_id=stage_id, first_name=ct_first_name, last_name=ct_last_name, middle_name=ct_middle_name, phone_number=ct_phone, email=ct_email, title=ct_legalForm, type_activity=ct_economicActivities_text, address=ct_address,i_code=ct_code, region_id=ct_region_id)
                 log.info(f'Result created new contractor: {result_created}')
                 notification_service.send_to_phones(ct_phones, code=ct_code)
             else:

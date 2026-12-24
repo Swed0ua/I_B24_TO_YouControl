@@ -1,3 +1,14 @@
+from constants import B24_REGION_IDS
+
+
+def get_b24_region_id(region):
+    """Повертає ID опції Bitrix для регіону YouControl або None, якщо збігу немає."""
+    if not region:
+        return None
+    key = " ".join(str(region).strip().lower().split())
+    return B24_REGION_IDS.get(key)
+
+
 def filter_contractors_by_kved(contractors_list, kved_codes, only_main=True):
     """
     Фільтрує список контрагентів за КВЕД кодами та повертає два списки: відповідні та залишок.
